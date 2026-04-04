@@ -1,69 +1,71 @@
 'use server';
 /**
- * @fileOverview A Genkit flow for generating project ideas, features, and technology stacks.
+ * @fileOverview A Genkit flow for providing preliminary health information.
  *
- * - projectIdeaGeneration - A function that handles the project idea generation process.
- * - ProjectIdeaGenerationInput - The input type for the projectIdeaGeneration function.
- * - ProjectIdeaGenerationOutput - The return type for the projectIdeaGeneration function.
+ * - healthDiagnosis - A function that handles the health diagnosis process.
+ * - HealthDiagnosisInput - The input type for the healthDiagnosis function.
+ * - HealthDiagnosisOutput - The return type for the healthDiagnosis function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const ProjectIdeaGenerationInputSchema = z.object({
-  prompt: z
+const HealthDiagnosisInputSchema = z.object({
+  symptoms: z
     .string()
-    .describe('A brief description or prompt about the project idea.'),
+    .describe('A description of the patient\'s symptoms or health concern.'),
 });
-export type ProjectIdeaGenerationInput = z.infer<
-  typeof ProjectIdeaGenerationInputSchema
+export type HealthDiagnosisInput = z.infer<
+  typeof HealthDiagnosisInputSchema
 >;
 
-const ProjectIdeaGenerationOutputSchema = z.object({
-  projectConcepts: z
+const HealthDiagnosisOutputSchema = z.object({
+  possibleConditions: z
     .array(z.string())
-    .describe('A list of initial project concepts based on the prompt.'),
-  featureSuggestions: z
+    .describe('A list of possible conditions based on the symptoms. This is not a medical diagnosis.'),
+  recommendedTests: z
     .array(z.string())
-    .describe('A list of suggested features for the project.'),
-  technologyStack: z
+    .describe('A list of suggested tests a doctor might recommend.'),
+  lifestyleSuggestions: z
     .array(z.string())
-    .describe('A list of recommended technology stacks for the project.'),
+    .describe('A list of general lifestyle suggestions that might help.'),
 });
-export type ProjectIdeaGenerationOutput = z.infer<
-  typeof ProjectIdeaGenerationOutputSchema
+export type HealthDiagnosisOutput = z.infer<
+  typeof HealthDiagnosisOutputSchema
 >;
 
-export async function projectIdeaGeneration(
-  input: ProjectIdeaGenerationInput
-): Promise<ProjectIdeaGenerationOutput> {
-  return projectIdeaGenerationFlow(input);
+export async function healthDiagnosis(
+  input: HealthDiagnosisInput
+): Promise<HealthDiagnosisOutput> {
+  return healthDiagnosisFlow(input);
 }
 
-const projectIdeaGenerationPrompt = ai.definePrompt({
-  name: 'projectIdeaGenerationPrompt',
-  input: {schema: ProjectIdeaGenerationInputSchema},
-  output: {schema: ProjectIdeaGenerationOutputSchema},
-  prompt: `You are an expert project planner and technology consultant.
+const healthDiagnosisPrompt = ai.definePrompt({
+  name: 'healthDiagnosisPrompt',
+  input: {schema: HealthDiagnosisInputSchema},
+  output: {schema: HealthDiagnosisOutputSchema},
+  prompt: `You are a helpful AI assistant providing preliminary health information. You are not a doctor. Your suggestions are not medical advice.
 
-Given the user's project idea, your task is to generate:
-1. Several distinct project concepts.
-2. Key feature suggestions for these projects.
-3. Appropriate technology stacks to implement these projects.
+Given the user's symptoms, your task is to generate:
+1. A list of possible conditions.
+2. A list of recommended tests a doctor might perform.
+3. A list of lifestyle suggestions.
 
-Project Idea: {{{prompt}}}
+IMPORTANT: Your response should not be considered medical advice. Always consult a professional.
+
+Symptoms: {{{symptoms}}}
 
 Provide your response in JSON format according to the output schema.`,
 });
 
-const projectIdeaGenerationFlow = ai.defineFlow(
+const healthDiagnosisFlow = ai.defineFlow(
   {
-    name: 'projectIdeaGenerationFlow',
-    inputSchema: ProjectIdeaGenerationInputSchema,
-    outputSchema: ProjectIdeaGenerationOutputSchema,
+    name: 'healthDiagnosisFlow',
+    inputSchema: HealthDiagnosisInputSchema,
+    outputSchema: HealthDiagnosisOutputSchema,
   },
   async input => {
-    const {output} = await projectIdeaGenerationPrompt(input);
+    const {output} = await healthDiagnosisPrompt(input);
     return output!;
   }
 );

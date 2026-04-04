@@ -1,17 +1,17 @@
 'use server';
 
-import { projectIdeaGeneration } from '@/ai/flows/project-idea-generation-flow';
-import { createWorkspace, updateWorkspaceNotes } from '@/lib/data/workspaces';
+import { healthDiagnosis } from '@/ai/flows/project-idea-generation-flow';
+import { createCase, updateCaseNotes } from '@/lib/data/workspaces';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 
-const createWorkspaceSchema = z.object({
-  name: z.string().min(1, 'Project name is required.'),
-  goal: z.string().min(10, 'Project goal should be at least 10 characters.'),
+const createCaseSchema = z.object({
+  name: z.string().min(1, 'Case name is required.'),
+  goal: z.string().min(10, 'Symptoms should be at least 10 characters.'),
 });
 
-type CreateWorkspaceState = {
+type CreateCaseState = {
   errors?: {
     name?: string[];
     goal?: string[];
@@ -19,11 +19,11 @@ type CreateWorkspaceState = {
   message?: string | null;
 };
 
-export async function createWorkspaceAction(
-  prevState: CreateWorkspaceState,
+export async function createCaseAction(
+  prevState: CreateCaseState,
   formData: FormData
-): Promise<CreateWorkspaceState> {
-  const validatedFields = createWorkspaceSchema.safeParse({
+): Promise<CreateCaseState> {
+  const validatedFields = createCaseSchema.safeParse({
     name: formData.get('name'),
     goal: formData.get('goal'),
   });
@@ -35,33 +35,33 @@ export async function createWorkspaceAction(
   }
 
   const { name, goal } = validatedFields.data;
-  let newWorkspaceId: string;
+  let newCaseId: string;
 
   try {
-    const aiResponse = await projectIdeaGeneration({ prompt: goal });
+    const aiResponse = await healthDiagnosis({ symptoms: goal });
 
     if (!aiResponse) {
       throw new Error('AI failed to generate ideas.');
     }
 
-    newWorkspaceId = await createWorkspace({
+    newCaseId = await createCase({
       name,
       goal,
       ...aiResponse,
     });
   } catch (error) {
     console.error(error);
-    return { message: 'Failed to create workspace. Please try again.' };
+    return { message: 'Failed to create case. Please try again.' };
   }
 
   revalidatePath('/');
   revalidatePath('/workspace');
-  redirect(`/workspace/${newWorkspaceId}`);
+  redirect(`/workspace/${newCaseId}`);
 }
 
 export async function updateNotesAction(workspaceId: string, notes: string) {
   try {
-    await updateWorkspaceNotes(workspaceId, notes);
+    await updateCaseNotes(workspaceId, notes);
     revalidatePath(`/workspace/${workspaceId}`);
     return { success: true, message: 'Notes saved successfully.' };
   } catch (error) {

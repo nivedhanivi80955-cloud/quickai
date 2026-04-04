@@ -1,6 +1,6 @@
 'use client';
 import { useFormState, useFormStatus } from 'react-dom';
-import { createWorkspaceAction } from '@/app/actions';
+import { createCaseAction } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -22,17 +22,17 @@ function SubmitButton() {
       {pending ? (
         <>
           <LoadingSpinner className="mr-2 h-4 w-4" />
-          Generating Ideas...
+          Analyzing...
         </>
       ) : (
-        'Create and Generate Ideas'
+        'Analyze Symptoms'
       )}
     </Button>
   );
 }
 
 export default function NewWorkspaceForm() {
-  const [state, dispatch] = useFormState(createWorkspaceAction, initialState);
+  const [state, dispatch] = useFormState(createCaseAction, initialState);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -49,25 +49,25 @@ export default function NewWorkspaceForm() {
     <form action={dispatch}>
       <Card>
         <CardHeader>
-          <CardTitle>Project Details</CardTitle>
+          <CardTitle>Case Details</CardTitle>
           <CardDescription>
-            Provide a name and a clear goal for your project. The goal will be used by our AI to generate ideas.
+            Provide a name for this case and a description of the symptoms. This information is for informational purposes only and is not medical advice.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Project Name</Label>
-            <Input id="name" name="name" placeholder="e.g., My Awesome App" aria-required="true" />
+            <Label htmlFor="name">Case Name</Label>
+            <Input id="name" name="name" placeholder="e.g., John Doe - Annual Checkup" aria-required="true" />
             {state.errors?.name && (
               <p className="text-sm font-medium text-destructive">{state.errors.name[0]}</p>
             )}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="goal">Project Goal</Label>
+            <Label htmlFor="goal">Symptoms / Health Concern</Label>
             <Textarea
               id="goal"
               name="goal"
-              placeholder="Describe what you want to build. For example, 'A mobile app to track daily water intake and remind users to stay hydrated.'"
+              placeholder="e.g., 'Persistent cough for 2 weeks, occasional fever, and fatigue.'"
               rows={4}
               aria-required="true"
             />

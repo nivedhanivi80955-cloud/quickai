@@ -15,27 +15,27 @@ import { FolderKanban, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import type { Workspace } from '@/lib/types';
-import { getWorkspaces } from '@/lib/data/workspaces';
+import type { Case } from '@/lib/types';
+import { getCases } from '@/lib/data/workspaces';
 
 export default function AppSidebar() {
   const pathname = usePathname();
-  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+  const [cases, setCases] = useState<Case[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function loadWorkspaces() {
+    async function loadCases() {
       setLoading(true);
       try {
-        const fetchedWorkspaces = await getWorkspaces();
-        setWorkspaces(fetchedWorkspaces);
+        const fetchedCases = await getCases();
+        setCases(fetchedCases);
       } catch (error) {
-        console.error("Failed to load workspaces", error);
+        console.error("Failed to load cases", error);
       } finally {
         setLoading(false);
       }
     }
-    loadWorkspaces();
+    loadCases();
   }, [pathname]);
 
   return (
@@ -55,12 +55,12 @@ export default function AppSidebar() {
               <SidebarMenuSkeleton showIcon />
             </>
           ) : (
-            workspaces.map((workspace) => (
-              <SidebarMenuItem key={workspace.id}>
-                <SidebarMenuButton asChild isActive={pathname.startsWith(`/workspace/${workspace.id}`)}>
-                  <Link href={`/workspace/${workspace.id}`}>
+            cases.map((caseItem) => (
+              <SidebarMenuItem key={caseItem.id}>
+                <SidebarMenuButton asChild isActive={pathname.startsWith(`/workspace/${caseItem.id}`)}>
+                  <Link href={`/workspace/${caseItem.id}`}>
                     <FolderKanban />
-                    <span>{workspace.name}</span>
+                    <span>{caseItem.name}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -72,7 +72,7 @@ export default function AppSidebar() {
         <Button asChild className="w-full">
           <Link href="/new">
             <Plus />
-            New Project
+            New Case
           </Link>
         </Button>
       </SidebarFooter>

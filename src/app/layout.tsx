@@ -5,8 +5,8 @@ import { Sidebar, SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import AppSidebar from '@/components/layout/app-sidebar';
 
 export const metadata: Metadata = {
-  title: 'Project Spark',
-  description: 'Ignite your next big idea.',
+  title: 'Quick-Care AI',
+  description: 'Your personal AI health assistant.',
 };
 
 export default function RootLayout({

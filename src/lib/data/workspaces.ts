@@ -1,5 +1,5 @@
 import { db } from '@/lib/firebase';
-import type { Workspace } from '@/lib/types';
+import type { Case } from '@/lib/types';
 import {
   collection,
   addDoc,
@@ -13,9 +13,9 @@ import {
   type DocumentSnapshot,
 } from 'firebase/firestore';
 
-const workspacesCollection = collection(db, 'workspaces');
+const casesCollection = collection(db, 'cases');
 
-const fromFirestore = (snapshot: DocumentSnapshot): Workspace => {
+const fromFirestore = (snapshot: DocumentSnapshot): Case => {
   const data = snapshot.data();
   if (!data) throw new Error('Document data is empty');
   return {
@@ -24,45 +24,45 @@ const fromFirestore = (snapshot: DocumentSnapshot): Workspace => {
     goal: data.goal,
     createdAt: data.createdAt,
     notes: data.notes,
-    projectConcepts: data.projectConcepts,
-    featureSuggestions: data.featureSuggestions,
-    technologyStack: data.technologyStack,
+    possibleConditions: data.possibleConditions,
+    recommendedTests: data.recommendedTests,
+    lifestyleSuggestions: data.lifestyleSuggestions,
   };
 };
 
-export async function getWorkspaces(): Promise<Workspace[]> {
+export async function getCases(): Promise<Case[]> {
   try {
-    const q = query(workspacesCollection, orderBy('createdAt', 'desc'));
+    const q = query(casesCollection, orderBy('createdAt', 'desc'));
     const snapshot = await getDocs(q);
     return snapshot.docs.map(fromFirestore);
   } catch (error) {
-    console.error("Error fetching workspaces: ", error);
+    console.error("Error fetching cases: ", error);
     return [];
   }
 }
 
-export async function getWorkspaceById(id: string): Promise<Workspace | null> {
+export async function getCaseById(id: string): Promise<Case | null> {
   try {
-    const docRef = doc(db, 'workspaces', id);
+    const docRef = doc(db, 'cases', id);
     const snapshot = await getDoc(docRef);
     if (!snapshot.exists()) {
       return null;
     }
     return fromFirestore(snapshot);
   } catch (error) {
-    console.error(`Error fetching workspace ${id}: `, error);
+    console.error(`Error fetching case ${id}: `, error);
     return null;
   }
 }
 
-export async function createWorkspace(data: {
+export async function createCase(data: {
   name: string;
   goal: string;
-  projectConcepts: string[];
-  featureSuggestions: string[];
-  technologyStack: string[];
+  possibleConditions: string[];
+  recommendedTests: string[];
+  lifestyleSuggestions: string[];
 }): Promise<string> {
-  const docRef = await addDoc(workspacesCollection, {
+  const docRef = await addDoc(casesCollection, {
     ...data,
     notes: '',
     createdAt: serverTimestamp(),
@@ -70,7 +70,7 @@ export async function createWorkspace(data: {
   return docRef.id;
 }
 
-export async function updateWorkspaceNotes(id: string, notes: string): Promise<void> {
-  const docRef = doc(db, 'workspaces', id);
+export async function updateCaseNotes(id: string, notes: string): Promise<void> {
+  const docRef = doc(db, 'cases', id);
   await updateDoc(docRef, { notes });
 }

@@ -1,28 +1,37 @@
-import { getWorkspaceById } from '@/lib/data/workspaces';
+import { getCaseById } from '@/lib/data/workspaces';
 import { notFound } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import NotesEditor from '@/components/notes-editor';
-import { Lightbulb, Wrench, Cpu, Book } from 'lucide-react';
+import { Lightbulb, Beaker, HeartPulse, Book, AlertCircle } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default async function WorkspacePage({ params }: { params: { id: string } }) {
-  const workspace = await getWorkspaceById(params.id);
+  const caseData = await getCaseById(params.id);
 
-  if (!workspace) {
+  if (!caseData) {
     notFound();
   }
 
   const sections = [
-    { title: 'Project Concepts', icon: Lightbulb, data: workspace.projectConcepts },
-    { title: 'Feature Suggestions', icon: Wrench, data: workspace.featureSuggestions },
-    { title: 'Technology Stack', icon: Cpu, data: workspace.technologyStack },
+    { title: 'Possible Conditions', icon: Lightbulb, data: caseData.possibleConditions },
+    { title: 'Recommended Tests', icon: Beaker, data: caseData.recommendedTests },
+    { title: 'Lifestyle Suggestions', icon: HeartPulse, data: caseData.lifestyleSuggestions },
   ];
 
   return (
     <div className="p-4 sm:p-6 md:p-8 space-y-8">
       <div>
-        <h1 className="text-3xl font-bold">{workspace.name}</h1>
-        <p className="text-lg text-muted-foreground mt-2">{workspace.goal}</p>
+        <h1 className="text-3xl font-bold">{caseData.name}</h1>
+        <p className="text-lg text-muted-foreground mt-2">{caseData.goal}</p>
       </div>
+
+      <Alert variant="destructive">
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>Disclaimer</AlertTitle>
+        <AlertDescription>
+          The information provided by the AI is for informational purposes only and does not constitute medical advice. Always consult with a qualified healthcare professional for any health concerns or before making any decisions related to your health.
+        </AlertDescription>
+      </Alert>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         <div className="space-y-8">
@@ -53,12 +62,12 @@ export default async function WorkspacePage({ params }: { params: { id: string }
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Book className="h-5 w-5" />
-                <span>Project Notes</span>
+                <span>Private Notes</span>
               </CardTitle>
-              <CardDescription>Add your own notes and ideas here.</CardDescription>
+              <CardDescription>Add your own notes and observations here. This is not shared.</CardDescription>
             </CardHeader>
             <CardContent>
-              <NotesEditor workspaceId={workspace.id} initialNotes={workspace.notes || ''} />
+              <NotesEditor workspaceId={caseData.id} initialNotes={caseData.notes || ''} />
             </CardContent>
           </Card>
         </div>
