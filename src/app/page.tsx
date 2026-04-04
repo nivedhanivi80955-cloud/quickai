@@ -8,12 +8,19 @@ export default async function Home() {
   const cases = await getCases();
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 h-full">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-2xl font-bold flex items-center gap-2">
+    <div className="p-4 sm:p-6 md:p-8">
+      <div className="mb-8">
+        <h1 className="text-4xl font-bold tracking-tight">Quick-Care AI</h1>
+        <p className="text-muted-foreground mt-2">
+          Your personal AI health assistant to provide preliminary information.
+        </p>
+      </div>
+
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-2xl font-bold flex items-center gap-2">
           <LayoutDashboard className="w-6 h-6" />
-          <span>Cases</span>
-        </h1>
+          <span>Your Cases</span>
+        </h2>
         <Link href="/new" passHref>
           <Button>
             <Plus className="mr-2 h-4 w-4" /> New Case
@@ -22,8 +29,8 @@ export default async function Home() {
       </div>
 
       {cases.length === 0 ? (
-        <div className="flex flex-col items-center justify-center text-center py-20 border-2 border-dashed rounded-lg h-[calc(100%-100px)]">
-          <h2 className="text-xl font-medium text-muted-foreground">No cases yet</h2>
+        <div className="flex flex-col items-center justify-center text-center py-20 border-2 border-dashed rounded-lg">
+          <h3 className="text-xl font-medium text-muted-foreground">No cases yet</h3>
           <p className="text-muted-foreground mt-2 mb-6 max-w-sm">
             Get started by creating a new case. Let AI provide some preliminary information.
           </p>
