@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
-import { Sidebar, SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
-import AppSidebar from '@/components/layout/app-sidebar';
 
 export const metadata: Metadata = {
   title: 'Quick-Care AI',
@@ -25,12 +23,7 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased h-full">
-        <SidebarProvider>
-          <Sidebar>
-            <AppSidebar />
-          </Sidebar>
-          <SidebarInset>{children}</SidebarInset>
-        </SidebarProvider>
+        <main className="h-full">{children}</main>
         <Toaster />
       </body>
     </html>
