@@ -23,6 +23,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { LoadingSpinner } from './ui/loading-spinner';
 import { useFirestore, useUser, addDocumentNonBlocking } from '@/firebase';
+import { getHealthAnalysis } from '@/ai/flows/diagnose';
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -69,10 +70,17 @@ export default function ApplicationForm() {
     }
 
     try {
+      const { analysis } = await getHealthAnalysis({
+        age: values.age,
+        gender: values.gender,
+        disease: values.disease,
+      });
+
       const healthReport = {
         ...values,
         userId: user.uid,
         createdAt: serverTimestamp(),
+        analysis: analysis,
       };
       const reportsCollection = collection(
         firestore,
@@ -85,7 +93,7 @@ export default function ApplicationForm() {
       toast({
         title: 'Application Submitted',
         description:
-          'Your health information has been submitted successfully.',
+          'Your health information has been analyzed and submitted successfully.',
       });
       router.push('/dashboard');
     } catch (error) {
@@ -93,7 +101,10 @@ export default function ApplicationForm() {
       toast({
         variant: 'destructive',
         title: 'Uh oh! Something went wrong.',
-        description: 'There was a problem with your request.',
+        description:
+          error instanceof Error
+            ? error.message
+            : 'There was a problem with your request.',
       });
     } finally {
       setIsSubmitting(false);
@@ -106,7 +117,7 @@ export default function ApplicationForm() {
         <div className="text-center">
           <h2 className="text-2xl font-semibold">Health Information</h2>
           <p className="text-muted-foreground mt-1">
-            Please fill out the form below.
+            Please fill out the form below to get a preliminary AI analysis.
           </p>
         </div>
         <FormField

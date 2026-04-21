@@ -8,4 +8,5 @@ export interface HealthReport {
   disease: string;
   createdAt: Timestamp;
   userId: string;
+  analysis?: string;
 }

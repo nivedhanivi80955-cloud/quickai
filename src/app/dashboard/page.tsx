@@ -14,14 +14,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { Logo } from '@/components/logo';
 import AuthButton from '@/components/auth-button';
 import { Button } from '@/components/ui/button';
@@ -31,6 +23,13 @@ import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { HealthReport } from '@/lib/types';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { Separator } from '@/components/ui/separator';
 
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser();
@@ -72,7 +71,8 @@ export default function DashboardPage() {
             <CardHeader>
               <CardTitle>Health Dashboard</CardTitle>
               <CardDescription>
-                A list of all your submitted health reports.
+                A list of all your submitted health reports and their AI
+                analysis.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -84,9 +84,6 @@ export default function DashboardPage() {
               {!isLoading && !user && (
                 <div className="text-center text-muted-foreground py-8">
                   <p>Please log in to view your dashboard.</p>
-                  <Button asChild className="mt-4">
-                    <Link href="/">Go to Homepage</Link>
-                  </Button>
                 </div>
               )}
               {!isLoading && user && reports?.length === 0 && (
@@ -98,46 +95,63 @@ export default function DashboardPage() {
                 </div>
               )}
               {!isLoading && user && reports && reports.length > 0 && (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Age</TableHead>
-                      <TableHead>Gender</TableHead>
-                      <TableHead>Symptoms</TableHead>
-                      <TableHead>Submitted</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {reports.map((report) => (
-                      <TableRow key={report.id}>
-                        <TableCell className="font-medium">
-                          {report.name}
-                        </TableCell>
-                        <TableCell>{report.age}</TableCell>
-                        <TableCell>
-                          <Badge
-                            variant="secondary"
-                            className="capitalize"
-                          >
-                            {report.gender}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="max-w-xs truncate">
-                          {report.disease}
-                        </TableCell>
-                        <TableCell>
-                          {report.createdAt
-                            ? format(
-                                report.createdAt.toDate(),
-                                'MMM d, yyyy'
-                              )
-                            : 'N/A'}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                <Accordion type="single" collapsible className="w-full">
+                  {reports.map((report) => (
+                    <AccordionItem value={report.id} key={report.id}>
+                      <AccordionTrigger className="hover:no-underline">
+                        <div className="flex justify-between items-center w-full pr-4">
+                          <div className="flex flex-col sm:flex-row sm:items-center sm:gap-4 text-left">
+                            <span className="font-semibold">{report.name}</span>
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                              <span>Age: {report.age}</span>
+                              <Badge
+                                variant="secondary"
+                                className="capitalize"
+                              >
+                                {report.gender}
+                              </Badge>
+                            </div>
+                          </div>
+                          <span className="text-sm text-muted-foreground">
+                            {report.createdAt
+                              ? format(
+                                  report.createdAt.toDate(),
+                                  'MMM d, yyyy'
+                                )
+                              : 'N/A'}
+                          </span>
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent className="p-4 bg-muted/50 rounded-md">
+                        <div className="space-y-4">
+                          <div>
+                            <h4 className="font-semibold mb-2">
+                              Symptoms Reported
+                            </h4>
+                            <p className="text-sm text-muted-foreground">
+                              {report.disease}
+                            </p>
+                          </div>
+                          <Separator />
+                          <div>
+                            <h4 className="font-semibold mb-2">
+                              AI Preliminary Analysis
+                            </h4>
+                            {report.analysis ? (
+                              <p className="text-sm text-foreground whitespace-pre-wrap">
+                                {report.analysis}
+                              </p>
+                            ) : (
+                              <p className="text-sm text-muted-foreground">
+                                No analysis available for this report.
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
               )}
             </CardContent>
           </Card>
