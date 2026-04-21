@@ -31,15 +31,19 @@ export default function AuthButton() {
     try {
       await signInWithGoogle(auth);
     } catch (error: any) {
-      console.error('Error signing in:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Login Failed',
-        description:
-          error.code === 'auth/popup-closed-by-user'
-            ? 'Login process was cancelled.'
-            : error.message || 'An unexpected error occurred during login.',
-      });
+      if (error.code === 'auth/popup-closed-by-user') {
+        toast({
+          title: 'Login Cancelled',
+          description: 'You did not complete the sign-in process.',
+        });
+      } else {
+        console.error('Error signing in:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Login Failed',
+          description: error.message || 'An unexpected error occurred during login.',
+        });
+      }
     }
   };
 
