@@ -24,6 +24,9 @@ export default function Home() {
           <Button asChild variant="secondary">
             <Link href="/dashboard">Dashboard</Link>
           </Button>
+          <Button asChild>
+            <Link href="/chatbot">Dr. AI Chatbot</Link>
+          </Button>
         </div>
       </div>
     </div>
