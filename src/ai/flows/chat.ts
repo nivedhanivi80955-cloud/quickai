@@ -28,13 +28,20 @@ const chatFlow = ai.defineFlow(
     outputSchema: ChatResponseSchema,
   },
   async ({ messages }) => {
-    const history = messages.map(m => ({ role: m.role, content: [{ text: m.content }] }));
+    const chatHistory = messages.map((m) => ({
+      role: m.role,
+      content: [{ text: m.content }],
+    }));
+
+    const lastMessage = chatHistory.pop();
+    if (!lastMessage) {
+      throw new Error('No messages provided.');
+    }
 
     const response = await ai.generate({
-      prompt: [
-        { role: 'system', content: [{ text: systemPrompt }] },
-        ...history,
-      ],
+      system: systemPrompt,
+      prompt: lastMessage.content[0].text,
+      history: chatHistory,
     });
 
     return { message: response.text };
