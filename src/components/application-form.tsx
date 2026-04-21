@@ -51,7 +51,7 @@ export default function ApplicationForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
-      age: undefined,
+      age: '' as any,
       disease: '',
     },
   });
