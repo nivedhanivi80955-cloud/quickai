@@ -9,17 +9,9 @@ import {
 
 export async function signInWithGoogle(auth: Auth) {
   const provider = new GoogleAuthProvider();
-  try {
-    await signInWithPopup(auth, provider);
-  } catch (error) {
-    console.error('Error signing in with Google:', error);
-  }
+  await signInWithPopup(auth, provider);
 }
 
 export async function signOut(auth: Auth) {
-  try {
-    await firebaseSignOut(auth);
-  } catch (error) {
-    console.error('Error signing out:', error);
-  }
+  await firebaseSignOut(auth);
 }

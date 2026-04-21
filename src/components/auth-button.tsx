@@ -20,10 +20,41 @@ import { useAuth, useUser } from '@/firebase';
 import { signInWithGoogle, signOut } from '@/firebase/auth';
 import { LoadingSpinner } from './ui/loading-spinner';
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AuthButton() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
+  const { toast } = useToast();
+
+  const handleSignIn = async () => {
+    try {
+      await signInWithGoogle(auth);
+    } catch (error: any) {
+      console.error('Error signing in:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Login Failed',
+        description:
+          error.code === 'auth/popup-closed-by-user'
+            ? 'Login process was cancelled.'
+            : error.message || 'An unexpected error occurred during login.',
+      });
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await signOut(auth);
+    } catch (error: any) {
+      console.error('Error signing out:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Logout Failed',
+        description: error.message || 'An unexpected error occurred during logout.',
+      });
+    }
+  };
 
   if (isUserLoading) {
     return <LoadingSpinner />;
@@ -31,7 +62,7 @@ export default function AuthButton() {
 
   if (!user) {
     return (
-      <Button onClick={() => signInWithGoogle(auth)}>
+      <Button onClick={handleSignIn}>
         <LogIn className="mr-2 h-4 w-4" />
         Login
       </Button>
@@ -71,7 +102,7 @@ export default function AuthButton() {
             <span>Dashboard</span>
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => signOut(auth)}>
+        <DropdownMenuItem onClick={handleSignOut}>
           <LogOut className="mr-2 h-4 w-4" />
           <span>Log out</span>
         </DropdownMenuItem>
