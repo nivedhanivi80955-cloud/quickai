@@ -1,5 +1,9 @@
+'use client';
+
 import AuthButton from '@/components/auth-button';
 import { Logo } from '@/components/logo';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 export default function Home() {
   return (
@@ -8,13 +12,14 @@ export default function Home() {
         <Logo />
         <AuthButton />
       </header>
-      <div className="flex flex-col items-center justify-center flex-1 p-4 sm:p-6 md:p-8">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold tracking-tight">Quick-Care AI</h1>
-          <p className="text-muted-foreground mt-2">
-            Your personal AI health assistant to provide preliminary information.
-          </p>
-        </div>
+      <div className="flex flex-col items-center justify-center flex-1 p-4 text-center">
+        <h1 className="text-4xl font-bold tracking-tight">Quick-Care AI</h1>
+        <p className="text-muted-foreground mt-2 mb-6">
+          Your personal AI health assistant to provide preliminary information.
+        </p>
+        <Button asChild>
+          <Link href="/application">Application</Link>
+        </Button>
       </div>
     </div>
   );
