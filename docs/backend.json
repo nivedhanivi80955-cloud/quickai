@@ -24,6 +24,52 @@
         "id",
         "email"
       ]
+    },
+    "HealthReport": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Health Report",
+      "type": "object",
+      "description": "Represents a user's health submission.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the person."
+        },
+        "age": {
+          "type": "number",
+          "description": "Age of the person."
+        },
+        "gender": {
+          "type": "string",
+          "enum": [
+            "male",
+            "female",
+            "other"
+          ],
+          "description": "Gender of the person."
+        },
+        "disease": {
+          "type": "string",
+          "description": "Description of the symptoms or disease."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the report was created."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who submitted the report."
+        }
+      },
+      "required": [
+        "name",
+        "age",
+        "gender",
+        "disease",
+        "createdAt",
+        "userId"
+      ]
     }
   },
   "auth": {
@@ -45,6 +91,26 @@
             {
               "name": "userId",
               "description": "The unique identifier of the user, corresponding to `request.auth.uid`."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/healthReports/{reportId}",
+        "definition": {
+          "entityName": "HealthReport",
+          "schema": {
+            "$ref": "#/backend/entities/HealthReport"
+          },
+          "description": "Stores user-submitted health reports. Access is restricted to the owning user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "reportId",
+              "description": "The unique identifier of the health report."
             }
           ]
         }

@@ -4,6 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { collection, serverTimestamp } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -20,6 +22,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { LoadingSpinner } from './ui/loading-spinner';
+import { useFirestore, useUser, addDocumentNonBlocking } from '@/firebase';
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -38,7 +41,10 @@ const formSchema = z.object({
 
 export default function ApplicationForm() {
   const { toast } = useToast();
+  const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { user } = useUser();
+  const firestore = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -49,19 +55,49 @@ export default function ApplicationForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
-    console.log(values);
 
-    // Simulate an AI call
-    setTimeout(() => {
+    if (!user) {
       toast({
-        title: 'Information Submitted',
-        description: 'We are processing your information. This is for informational purposes only.',
+        variant: 'destructive',
+        title: 'Authentication Error',
+        description: 'You must be logged in to submit an application.',
       });
       setIsSubmitting(false);
-      form.reset();
-    }, 2000);
+      return;
+    }
+
+    try {
+      const healthReport = {
+        ...values,
+        userId: user.uid,
+        createdAt: serverTimestamp(),
+      };
+      const reportsCollection = collection(
+        firestore,
+        'users',
+        user.uid,
+        'healthReports'
+      );
+      await addDocumentNonBlocking(reportsCollection, healthReport);
+
+      toast({
+        title: 'Application Submitted',
+        description:
+          'Your health information has been submitted successfully.',
+      });
+      router.push('/dashboard');
+    } catch (error) {
+      console.error('Error submitting application:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Uh oh! Something went wrong.',
+        description: 'There was a problem with your request.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -149,7 +185,8 @@ export default function ApplicationForm() {
                 />
               </FormControl>
               <FormDescription>
-                This information is for preliminary AI analysis and not a substitute for professional medical advice.
+                This information is for preliminary AI analysis and not a
+                substitute for professional medical advice.
               </FormDescription>
               <FormMessage />
             </FormItem>
