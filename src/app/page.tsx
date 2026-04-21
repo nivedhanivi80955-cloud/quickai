@@ -17,9 +17,14 @@ export default function Home() {
         <p className="text-muted-foreground mt-2 mb-6">
           Your personal AI health assistant to provide preliminary information.
         </p>
-        <Button asChild>
-          <Link href="/application">Application</Link>
-        </Button>
+        <div className="flex gap-4">
+          <Button asChild>
+            <Link href="/application">Application</Link>
+          </Button>
+          <Button asChild variant="secondary">
+            <Link href="/dashboard">Dashboard</Link>
+          </Button>
+        </div>
       </div>
     </div>
   );
